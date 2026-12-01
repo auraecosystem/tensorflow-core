@@ -64,9 +64,14 @@ def test_training_rejects_invalid_hyperparameters(steps, learning_rate):
         )
 
 
-def test_training_rejects_unknown_feature_dimension():
-    features = tf.keras.Input(shape=(None,), dtype=tf.float32)
-    targets = tf.ones((2, 1))
-
-    with pytest.raises(ValueError, match="statically known"):
+@pytest.mark.parametrize(
+    ("features", "targets"),
+    [
+        (tf.ones((2,)), tf.ones((2, 1))),
+        (tf.ones((2, 1)), tf.ones((2,))),
+        (tf.ones((2, 1)), tf.ones((2, 2))),
+    ],
+)
+def test_training_rejects_invalid_tensor_ranks(features, targets):
+    with pytest.raises(ValueError):
         train_linear_regression(features, targets)

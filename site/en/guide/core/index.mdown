@@ -110,3 +110,59 @@ and it is possible to use high-level APIs, such as Keras, with the Core APIs.
 
 To get started using and learning more about the Core APIs, check out the
 [Quickstart for TensorFlow Core](https://www.tensorflow.org/guide/core/quickstart_core).
+The implementation will preserve the existing ZeroOut contract:
+
+* Accept int32 tensors of any rank.
+* Preserve the first flattened element and zero every remaining element.
+* Preserve shape and dtype, including scalar and empty tensors.
+* Register a native DEVICE_GPU kernel, rather than silently copying data back to the CPU.
+* Keep the existing CPU build and tests independent.
+
+One validation limitation matters: a GPU kernel can be compiled without a physical GPU, but its execution must be tested on a CUDA-capable runner. I’ll separate compile-time validation from actual GPU execution and make that distinction visible in CI.
+
+Pull request opened
+
+PR #5 — Add CUDA GPU kernel for ZeroOut⁠￼
+
+Branch
+
+feature/zero-out-cuda-kernel
+
+Files changed
+
+6
+
+Commits
+
+7
+
+PR state
+
+Open
+
+Implemented files
+
+File	Purpose
+zero_out_op_gpu.cu.cc	CUDA kernel and GPU registration
+build_gpu_custom_op.py	GPU shared-library builder
+tests/test_zero_out_gpu.py	GPU execution and placement tests
+requirements-gpu.txt	CUDA TensorFlow dependencies
+.github/workflows/zero-out-gpu.yml	Manual GPU validation workflow
+README.md	Build and testing documentation
+
+Kernel execution
+
+The CUDA kernel uses a grid-stride loop with 256 threads per block and a maximum of 1,024 blocks. It handles empty tensors without launching a zero-sized grid.
+
+The GPU registration is separate from the existing CPU registration, following TensorFlow’s custom GPU-op architecture. tensorflow.org +1
+
+Validation status
+
+* PR created and GitHub reports it mergeable.
+* CPU CI run #14.
+* CUDA compilation and GPU execution.
+* PR #5.
+
+Remaining requirement: a self-hosted Linux runner with nvcc, a compatible NVIDIA driver, and a CUDA GPU. The new GPU workflow requires that runner and fails if GPU execution cannot be confirmed.
+
+I have deliberately left PR #5 open. The implementation is committed, but it should not enter main until the CPU CI passes and CUDA compilation and execution are validated.

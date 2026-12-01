@@ -43,6 +43,17 @@ def main() -> int:
     nvcc_command = shlex.split(nvcc)
     compile_flags = tf.sysconfig.get_compile_flags()
     link_flags = tf.sysconfig.get_link_flags()
+    cuda_home = Path(os.environ.get("CUDA_HOME", "/usr/local/cuda"))
+    cuda_lib_dirs = [cuda_home / "lib64"]
+    pip_cuda_lib = Path(tf.__file__).resolve().parent.parent / "nvidia" / "cuda_runtime" / "lib"
+    if pip_cuda_lib.is_dir():
+        cuda_lib_dirs.append(pip_cuda_lib)
+    cuda_link_flags = [
+        flag
+        for lib_dir in cuda_lib_dirs
+        if lib_dir.is_dir()
+        for flag in (f"-L{lib_dir}", f"-Wl,-rpath,{lib_dir}")
+    ]
 
     cpu_object = ROOT / "zero_out_op_cpu.o"
     gpu_object = ROOT / "zero_out_op_gpu.o"
@@ -86,6 +97,7 @@ def main() -> int:
             "-o",
             str(OUTPUT),
             *link_flags,
+            *cuda_link_flags,
             "-lcudart",
         ]
     )

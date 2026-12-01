@@ -1,0 +1,4 @@
+# CUDA-enabled TensorFlow build; install alongside an NVIDIA CUDA Toolkit.
+tensorflow==2.16.1
+pytest>=8.0,<9.0
+numpy>=1.26,<2.0

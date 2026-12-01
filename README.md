@@ -2,7 +2,7 @@
 
 Experimental TensorFlow custom-operation and kernel work maintained by **Seriki walter Yakub**.
 
-This repository is a collection of TensorFlow C++ custom-op experiments. It is not a fork or a complete reimplementation of the TensorFlow framework. The supported, reproducible entry point currently provided here is the CPU **ZeroOut** custom operation.
+This repository is a collection of TensorFlow C++ custom-op experiments. It is not a fork or a complete reimplementation of the TensorFlow framework. The reproducible **ZeroOut** operation has a CPU implementation and an opt-in CUDA GPU implementation. CPU support is covered by the default CI workflow; GPU execution requires a CUDA-capable runner.
 
 ## ZeroOut CPU custom operation
 
@@ -64,13 +64,31 @@ print(result.numpy())
 - `build_custom_op.py` — builds the shared library against the active TensorFlow installation.
 - `tests/test_zero_out.py` — pytest coverage for vectors, matrices, empty tensors, scalars, shape, and dtype.
 - `.github/workflows/zero-out-cpu.yml` — CI build and test workflow.
-- `Kernel/`, `Opkernel/`, `core/`, and `tensorflow/` — earlier kernel, GPU, and framework experiments.
+- `zero_out_op_gpu.cu.cc` — CUDA kernel and `DEVICE_GPU` registration for ZeroOut.
+- `build_gpu_custom_op.py` — builds the CPU and CUDA kernels into `zero_out_gpu.so`.
+- `tests/test_zero_out_gpu.py` — GPU placement and correctness tests.
+- `requirements-gpu.txt` — CUDA-enabled TensorFlow test dependencies.
+- `.github/workflows/zero-out-gpu.yml` — manually dispatched GPU validation workflow; requires a self-hosted runner labeled `gpu` and `cuda`.
+- `Kernel/`, `Opkernel/`, `core/`, and `tensorflow/` — earlier kernel and framework experiments.
 
 ## Experimental source status
 
-The historical GPU examples, MLIR/Bazel snippets, Objective-C++ builder, and alternate ZeroOut implementations are retained as experiments. They are not part of the supported CPU build and are not claimed to compile as a complete GPU or TensorFlow framework implementation. In particular, the file named `attri.proto` currently contains a TensorFlow `REGISTER_OP` example rather than a Protocol Buffers schema; it is retained unchanged pending a separate decision about its intended role.
+The historical GPU examples, MLIR/Bazel snippets, Objective-C++ builder, and alternate ZeroOut implementations are retained as experiments. They are not part of the supported CPU or CUDA ZeroOut builds. In particular, the file named `attri.proto` currently contains a TensorFlow `REGISTER_OP` example rather than a Protocol Buffers schema; it is retained unchanged pending a separate decision about its intended role.
 
-The CI workflow currently verifies only the supported CPU ZeroOut custom operation. GPU support requires a CUDA/ROCm build environment and a separately validated implementation and test suite.
+### Build and test the CUDA implementation
+
+Requirements: Linux, Python 3.11, a CUDA-enabled TensorFlow 2.16.1 installation, NVIDIA CUDA Toolkit with `nvcc`, a compatible NVIDIA driver, and a CUDA-capable GPU for execution tests. The GPU dependency file installs the CUDA-enabled `tensorflow` distribution; do not install `tensorflow-cpu` into the same environment.
+
+```sh
+python -m pip install -r requirements-gpu.txt
+nvcc --version
+python build_gpu_custom_op.py
+REQUIRE_GPU=1 python -m pytest -q tests/test_zero_out_gpu.py
+```
+
+The build creates `zero_out_gpu.so`, which contains both CPU and GPU registrations. The CUDA kernel launches only for non-empty tensors; empty tensors return an allocated output with the same shape without launching a zero-sized grid. The GPU test asserts that the result is actually placed on a GPU, preventing silent CPU fallback from passing.
+
+The GPU workflow is manually dispatched and uses a self-hosted runner labeled `self-hosted`, `linux`, `x64`, `gpu`, and `cuda`. The default CI continues to validate the CPU build independently. Until the GPU workflow has completed successfully on a compatible runner, CUDA execution should be treated as implemented but not yet hardware-validated.
 
 ## License
 

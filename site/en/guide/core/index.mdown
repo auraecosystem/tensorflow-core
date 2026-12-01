@@ -165,4 +165,45 @@ Validation status
 
 Remaining requirement: a self-hosted Linux runner with nvcc, a compatible NVIDIA driver, and a CUDA GPU. The new GPU workflow requires that runner and fails if GPU execution cannot be confirmed.
 
-I have deliberately left PR #5 open. The implementation is committed, but it should not enter main until the CPU CI passes and CUDA compilation and execution are validated.
+I’ve located the repository and confirmed that the CUDA ZeroOut implementation is already on main. I’ll extend auraecosystem/tensorflow-core itself to reflect the TensorFlow Core API architecture you supplied, while preserving the existing C++/CUDA work and repository history.
+
+The scope is your repository only. I will not modify upstream TensorFlow, external documentation sites, or third-party repositories.
+
+Repository: auraecosystem/tensorflow-core⁠￼
+
+I implemented the architecture alignment in a dedicated branch.
+
+Changes made
+
+File	Modification
+README.md	Reorganized around TensorFlow Core API architecture and repository capabilities
+docs/core-api-architecture.md	Added architecture specification, implementation status, design invariants and development roadmap
+
+The architecture now distinguishes:
+
+* Tensor and data structures
+* Operation registration and shape inference
+* CPU/GPU kernel execution
+* Numerical and functional APIs
+* Runtime and distribution
+* Build, testing and validation
+
+It also defines four development stages for expanding the repository without unnecessarily reimplementing TensorFlow.
+
+Git status
+
+* Branch: docs/tensorflow-core-api-architecture
+* Commit: 740abe4e
+* Files changed: 2
+* Site content modified: No
+* Third-party repositories modified: No
+* Existing CPU/CUDA implementation: Preserved
+* Merge: Not performed
+
+Pull request: #6 — TensorFlow Core API architecture⁠￼
+
+Validation
+
+The repository diff confirms exactly two changed files. No application code was modified, so runtime tests were not necessary for this documentation-only change. No CI run was returned for the new commit.
+
+Important: This establishes the architecture and implementation roadmap. It does not claim that every TensorFlow Core API has been independently implemented in this repository.

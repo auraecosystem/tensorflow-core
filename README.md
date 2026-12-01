@@ -15,11 +15,22 @@ The repository's intended organization follows the responsibilities exposed by t
 | Tensor and data model | Tensor shapes, dtypes, buffers, variables, and tensor collections | Uses TensorFlow's native types; no replacement data model |
 | Operation interface | Operation registration, inputs, outputs, attributes, and shape inference | Implemented for the `ZeroOut` reference op |
 | Kernel execution | CPU implementations and device-specific execution | CPU and CUDA implementations exist for `ZeroOut` |
-| Numerical and functional APIs | Tensor math, linear algebra, random operations, graph functions, and automatic differentiation | Provided by the installed TensorFlow runtime; repository-specific extensions are future work |
+| Numerical and functional APIs | Tensor math, linear algebra, random operations, graph functions, and automatic differentiation | Native APIs demonstrated in a repository-owned training example |
 | Runtime and distribution | Device placement, execution streams, and distributed execution | CUDA stream integration is present in the GPU op; distributed execution is not implemented here |
 | Build, validation, and tooling | Reproducible builds, correctness tests, and CI | CPU build/test workflow exists; GPU validation is opt-in |
 
 The distinction matters: APIs such as `tf.Tensor`, `tf.Variable`, `tf.TensorArray`, `tf.math`, `tf.linalg`, `tf.function`, `tf.GradientTape`, DTensor, and SavedModel are capabilities of TensorFlow. Their presence in the architecture map does not mean this repository reimplements them.
+
+## Executable Core API example
+
+`examples/core_api_linear_regression.py` demonstrates how the native Core APIs compose in a small training workflow: tensors and linear algebra for model computation, `tf.Variable` for trainable state, `tf.GradientTape` for differentiation, `tf.function` for graph execution, and stateless random operations for reproducible data generation. It is an educational reference, not a replacement for Keras or TensorFlow's training APIs.
+
+Run the example and its focused tests after installing `requirements-dev.txt`:
+
+```sh
+python examples/core_api_linear_regression.py
+python -m pytest -q tests/test_core_api_linear_regression.py
+```
 
 Read the repository's [Core API architecture guide](docs/core-api-architecture.md) for the component map, current implementation boundaries, and staged development plan.
 
@@ -90,10 +101,11 @@ The GPU workflow is manually dispatched and requires a trusted self-hosted runne
 - `zero_out_op.cc` — canonical CPU op registration, shape inference, and kernel.
 - `zero_out_op_gpu.cu.cc` — CUDA kernel and `DEVICE_GPU` registration for ZeroOut.
 - `build_custom_op.py` / `build_gpu_custom_op.py` — CPU and CUDA shared-library build scripts.
-- `tests/` — CPU correctness and GPU placement/correctness tests.
+- `examples/` — executable examples using native TensorFlow Core APIs.
+- `tests/` — CPU correctness, GPU placement/correctness, and Core API workflow tests.
 - `.github/workflows/` — CPU CI and manually dispatched GPU validation.
 - `docs/core-api-architecture.md` — architecture map, implementation status, and staged roadmap.
-- `site/en/guide/core/index.md` — repository-local Core API guide.
+- `site/en/guide/core/index.mdown` — repository-local Core API guide.
 - `Kernel/`, `Opkernel/`, `core/`, and `tensorflow/` — retained historical experiments; not part of the supported ZeroOut build.
 
 ## Experimental source status
